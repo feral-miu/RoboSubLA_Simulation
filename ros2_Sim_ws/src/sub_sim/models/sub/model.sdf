@@ -1,0 +1,81 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+	<model name="sub_1"> 
+		<static>false</static>
+ 
+		<!-- MAIN CHASSIS: ~~~RoboSub~~~ [Its a block rn...] --> 
+		<link name="base_link"> 
+		
+			<!-- Mass and rotational resistance.
+			     Volume below 36 kg of water displaced will float upward. 
+			     Setting <mass> near 36.0 will make the sub neutrally buoyant for:
+			     0.6 * 0.3 * 0.3 = 0.36 kg of water displaced. [Dimensions is currently a small box. 
+			--> 
+
+			<inertial> 
+				<mass>10.0</mass> 
+				<inertia> 
+					<ixx>0.108333</ixx> 
+					<ixy>0</ixy> 
+					<ixz>0</ixz> 
+					<iyy>0.333333</iyy> 
+					<iyz>0</iyz> 
+					<izz>0.375</izz> 
+				</inertia> 
+			</inertial> 
+
+			<!-- COLLISION: Physics hitbox and volume to calculate buoyant force. --> 
+			<collision name="chassis_collision"> 
+				<geometry> 
+					<box> 
+						<size>0.6 0.3 0.2</size> 		
+					</box> 
+				</geometry>
+			</collision> 
+			
+			<!-- 3D Shape rendered on screen. [NOT DETAILED AT ALL YET!] --> 
+			<visual name="chassis_visual"> 
+				<geometry> 
+					<box> 
+						<size>0.6 0.3 0.2</size> 
+					</box> 
+				</geometry> 
+				<material> 
+					<ambient>1.0 0.8 0.0 1.0</ambient> 
+					<diffuse>1.0 0.8 0.0 1.0</diffuse> 
+					<specular>0.3 0.3 0.3 1.0</specular> 
+				</material> 
+			</visual> 
+	
+			<!-- SENSOR DATA WOULD GO HERE!!!!! --> 
+			<!-- 
+			<sensor name="front_camera" type="camera"> 
+				<pose>0.31 0 0 0 0 0</pose> 
+				<update_rate>30</update_rate> 
+				<topic>/sub/camera/image_raw</topic> 
+			</sensor> 
+			--> 
+		</link> 
+
+		<!-- MODEL UNDERWATER PLUGINS: Water drag and mass-damping -->
+		<!-- THIS IS THE PLUGIN THAT WAS CAUSING A CRASH ON VEE'S COMPUTER! --> 
+
+		<plugin
+			filename="ignition-gazebo-hydrodynamics-system" 
+			name="ignition::gazebo::systems::Hydrodynamics"> 
+		
+			 Which rigid body recieves the water drag forces.  
+			<link_name>base_link</link_name> 
+		
+			Added mass coefficients, i.e. resistance to water accelerating around hull. 
+			<xDotU>-4.87</xDotU> 
+			<yDotV>-126.32</yDotV>
+			<zDotW>-126.32</zDotW>
+		
+			Quadratic drag coefficients, i.e. water resistance proportional to v^2  
+			<xUabsU>-6.22</xUabsU> 
+			<yVabsV>-601.27</yVabsV> 
+			<zWabsW>-601.27</zWabsW> 
+		</plugin>
+	</model> 
+</sdf>  

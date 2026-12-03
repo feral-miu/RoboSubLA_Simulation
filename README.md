@@ -94,6 +94,13 @@ Cloning and building the workspace will come soon, I promise!
 
 Will add things here later. 
 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#Sub Simulation 
+
+#Run 
+Run: IGN_GAZEBO_RESOURCE_PATH"$PWD/models" ign gazebo -v 4 "$PWD/worlds/world_1.sdf" 
+Start the simulation with the play button. 
 
 
  

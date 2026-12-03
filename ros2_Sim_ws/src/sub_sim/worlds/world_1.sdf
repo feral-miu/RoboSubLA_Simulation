@@ -1,0 +1,153 @@
+<?xml version="1.0" ?> 
+<sdf version="1.8">
+	<world name="world_1">
+
+		<!-- PHYSICS CONFIG --> 
+		<physics name="1ms" type="ignored"> 
+			<max_step_size>0.001</max_step_size> 
+			<real_time_factor>1.0</real_time_factor>
+			<dart>
+				<collision_detector>fcl</collision_detector>
+			</dart>
+		</physics> 
+
+		<!-- CORE GAZEBO SYSTEM PLUGINS -->
+
+		<!-- Calculates gravity, collisions, and rigid-body dynamics. -->
+		<plugin
+			filename="ignition-gazebo-physics-system" 
+			name="ignition::gazebo::systems::Physics">
+			<engine>
+				<filename>ignition-physics-dartsim-plugin</filename> 
+			</engine>
+		</plugin> 
+		
+		<!-- Allows spawning, moving, deleting models through GUI or ROS2. --> 
+		<plugin 
+			filename="ignition-gazebo-scene-broadcaster-system" 
+			name="ignition::gazebo::systems::SceneBroadcaster"> 
+		</plugin> 
+		
+		<!-- Upward buoyant force across world. (Like underwater!) -->
+		<plugin 
+			filename="ignition-gazebo-buoyancy-system" 
+			name="ignition::gazebo::systems::Buoyancy">
+			<!-- Density of fluid in kg/m^3; 1000=freshwater, 1025=saltwater. -->  
+			<graded_buoyancy>
+				<default_density>1000</default_density>
+				<density_change>
+					<above_depth>10</above_depth>
+					<density>1</density>
+				</density_change>
+			</graded_buoyancy> 
+		</plugin> 
+
+		<!-- SCENE/UNDERWATER ENVIRONMENT ~ Controls global lighting tint, backdrop color, and shadows. --> 
+		<scene> 
+			<ambient>0.2 0.4 0.6 1.0</ambient> 
+			<background>0.05 0.25 0.45 1.0</background> 
+			<shadows>true</shadows> 
+			<fog>
+				<type>linear</type> 
+				<color>0.05 0.25 0.45 1.0</color> 
+				<density>0.05</density> 
+				<start>1.0</start> 
+				<end>40.0</end> 
+			</fog> 
+		</scene> 
+
+		<!-- LIGHTING --> 
+		<light type="directional" name="sun"> 
+			<cast_shadows>true</cast_shadows> 
+			<pose>0 20 0 0 0 0</pose> 
+			<diffuse>0.7 0.8 0.9 1</diffuse> 
+			<specular>0.2 0.2 0.2 1</specular> 
+			<attenuation> 
+				<range>1000</range> 
+				<constant>0.9</constant> 
+				<linear>0.01</linear> 
+				<quadratic>0.001</quadratic> 
+			</attenuation> 
+			<direction>-0.3 0.1 -0.9</direction> 
+		</light> 
+
+		<!-- 'SEAFLOOR' PLANE --> 
+		<model name="seafloor"> 
+			<static>true</static>
+			<pose>0 0 -0.05 0 0 0</pose> 
+			<link name="link"> 
+				<collision name="collision">
+					<geometry>
+						<box> 
+							<!-- 100m x 100m for now! --> 
+							<size>100 100 0.1</size> 
+						</box> 
+					</geometry> 
+				</collision> 
+				<!-- Visual Render of floor! --> 
+				<visual name="visual">
+					<geometry> 
+						<box>  
+							<size>100 100 0.1</size>
+						</box> 
+					</geometry> 
+					<material> 
+						<ambient>0.6 0.55 0.4 1</ambient> 
+						<diffuse>0.6 0.55 0.4 1</diffuse> 
+						<specular>0.1 0.1 0.1 1</specular> 
+		  			</material> 
+				</visual> 
+			</link> 
+		</model> 
+		
+		<!-- OOO WATER! --> 
+		<gui fullscreen="0"> 
+			<plugin filename="GzScene3D" name="3D View">
+				<ignition-gui> 
+					<title>3D View</title> 
+					<property type="bool" key="showTitleBar">false</property> 
+					<property type="string" key="state">docked</property> 
+				</ignition-gui> 
+				<engine>ogre2</engine> 
+				<scene>scene</scene> 
+				<ambient_light>0.2 0.4 0.6</ambient_light> 
+				<background_color>0.05 0.25 0.45</background_color>
+				<camera_pose>-4 0 3 0 0.3 0</camera_pose> 
+			</plugin> 
+			<plugin filename="WorldControl" name="World control"> 
+				<ignition-gui> 
+					<title>World Control</title> 
+
+				<property type="bool" key="showTitleBar">false</property> 
+					<property type="bool" key="resizable">false</property>
+					<property type="double" key="height">72</property>
+					<property type="double" key="width">121</property>
+					<property type="double" key="z">1</property> 
+					<property type="string" key="state">floating</property> 
+					<anchors target="3D View">
+						<line own="left" target="left"/>
+						<line own="bottom" target="bottom"/>
+					</anchors> 
+				</ignition-gui> 
+				<play_pause>true</play_pause> 
+				<step>true</step> 
+				<start_paused>true</start_paused> 
+			</plugin> 
+			<plugin filename="EntityTree" name="Entity tree">
+				<ignition-gui>
+					<property type="string" key="state">docked</property>
+				</ignition-gui>
+			</plugin>
+		</gui>
+
+
+					
+		<!-- INCLUDE MODELS --> 
+		<include> 
+			<uri>model://sub</uri> 
+			<name>sub_1</name>
+			<!-- Spawn point 2 meters above seafloor. --> 
+			<pose>0 0 2 0 0 0</pose> 
+		</include> 
+	</world>
+</sdf> 
